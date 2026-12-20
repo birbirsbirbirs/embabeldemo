@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: embabeldemo
+  ai:
+    mcp:
+      client:
+        initialized: false
+        streamable-http:
+          connections:
+            parallel:
+              url: https://mcp.parallel.ai
+  output:
+    ansi:
+      enabled: always
+  threads:
+    virtual:
+      enabled: true
+
+embabel:
+  agent:
+    platform:
+      tools:
+        lazy-init: true
+        includes:
+          web:
+            description: Search the web and fetch live product pages
+            provider: Parallel
+            tools:
+              - web_search
+              - web_fetch
+      models:
+        deepseek:
+          api-key: <>
+  models:
+    default-llm: deepseek-v4-flash

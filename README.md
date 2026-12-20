@@ -1,0 +1,1 @@
+* shopping: item and description->look into 10 websites(parallel)->campare the items->suggest the best item to buy
