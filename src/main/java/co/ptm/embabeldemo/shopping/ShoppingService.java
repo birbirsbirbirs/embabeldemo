@@ -1,11 +1,11 @@
 package co.ptm.embabeldemo.shopping;
 
+import co.ptm.embabeldemo.web.LocalWebTools;
 import com.embabel.agent.api.annotation.AchievesGoal;
 import com.embabel.agent.api.annotation.Action;
 import com.embabel.agent.api.annotation.Agent;
 import com.embabel.agent.api.annotation.Export;
 import com.embabel.agent.api.common.Ai;
-import com.embabel.agent.core.CoreToolGroups;
 import java.net.URI;
 import java.util.List;
 import java.util.Optional;
@@ -36,15 +36,21 @@ public class ShoppingService {
 
   private static final int MAX_VENDORS = 3;
 
+  private final LocalWebTools webTools;
+
+  public ShoppingService(LocalWebTools webTools) {
+    this.webTools = webTools;
+  }
+
   @Action
   VendorSuggestions findVendors(ShoppingContext context, Ai ai) {
     var item = context.item();
     var location = context.location();
     return ai.withDefaultLlm()
-        .withToolGroup(CoreToolGroups.WEB)
+        .withToolObject(webTools)
         .createObject(
             """
-                                Use live web search to find up to 10 real online vendors that sell this item
+                                Use live web search to find minimum 2 and maximum 3 real online vendors that sell this item
                                 and serve the customer's current location. Prefer vendors with a local
                                 storefront or explicit shipping to this destination. Do not include
                                 vendors that do not serve this location.
@@ -88,7 +94,7 @@ public class ShoppingService {
     var location = context.location();
     var details =
         ai.withDefaultLlm()
-            .withToolGroup(CoreToolGroups.WEB)
+            .withToolObject(webTools)
             .createObject(
                 """
                 Use live web search and fetch this vendor's current shipping/availability

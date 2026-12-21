@@ -2,6 +2,8 @@ package co.ptm.embabeldemo.shopping;
 
 import com.embabel.agent.api.invocation.AgentInvocation;
 import com.embabel.agent.core.AgentPlatform;
+import com.embabel.agent.core.Budget;
+import com.embabel.agent.core.ProcessOptions;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,8 +38,23 @@ public class ShoppingController {
 
     var item = new Item(request.name().strip(), request.description().strip());
     var location = new ShoppingLocation(request.city().strip(), request.country().strip());
-    return AgentInvocation.create(agentPlatform, ItemFromVendor.class)
-        .invoke(new ShoppingContext(item, location));
+    var budget = Budget.DEFAULT.withTokens(2_000_000);
+    var processOptions =
+        ProcessOptions.DEFAULT
+            .withBudget(budget)
+            .withProcessControl(
+                ProcessOptions.DEFAULT
+                    .getProcessControl()
+                    .withEarlyTerminationPolicy(budget.earlyTerminationPolicy()));
+    var result =
+        AgentInvocation.create(agentPlatform, ItemFromVendor.class)
+            .withProcessOptions(processOptions)
+            .invoke(new ShoppingContext(item, location));
+    if (result == null) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_GATEWAY, "The shopping agent ended without producing a recommendation");
+    }
+    return result;
   }
 
   public record ShoppingRequest(String name, String description, String city, String country) {}

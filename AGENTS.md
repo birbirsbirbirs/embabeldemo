@@ -5,7 +5,7 @@
 - Java 25 toolchain (Gradle wrapper `9.9.4`), Spring Boot `4.2.0`, Embabel Agent `1.5.5` (`embabel-agent-starter-deepseek`, tests use `embabel-agent-test`).
 - Single Gradle module; main code under `src/main/java/co/ptm/embabeldemo/`. No CI, lint, formatter, or codegen config exists.
 - `companynamer/` is a complete Embabel agent (`@Agent` + `@Action` methods, `@AchievesGoal` export) with a REST controller.
-- `shopping/` is a parallel multi-vendor shopping agent that uses `CoreToolGroups.WEB` and virtual-thread fan-out over up to 10 vendors.
+- `shopping/` is a parallel multi-vendor shopping agent that uses `CoreToolGroups.WEB` and virtual-thread fan-out over up to 3 vendors (prompt asks for 2-3 to keep each LLM call inside the tool-iteration and token budget).
 
 ## Commands
 
